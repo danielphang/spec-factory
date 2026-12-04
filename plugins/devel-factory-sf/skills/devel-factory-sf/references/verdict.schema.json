@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spec Factory stage verdict",
+  "description": "Written by every agent as verdict.json in its evidence folder. The gate verdict is not a field: it is derived from checks and findings by scripts/gate.py.",
+  "type": "object",
+  "required": ["stage", "round", "role", "inputs_read", "checks", "findings", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "stage": { "type": "string", "description": "Stage number and name, e.g. 07-review" },
+    "round": { "type": "integer", "minimum": 1 },
+    "role": { "type": "string", "description": "e.g. verifier, correctness-reviewer, council-architecture" },
+    "model": { "type": "string", "description": "Model the agent ran on, when the orchestrator pinned one" },
+    "inputs_read": { "type": "array", "items": { "type": "string" }, "description": "Paths the agent actually read" },
+    "checks": {
+      "type": "array",
+      "description": "Things that were run. Evidence is a path relative to this file's folder.",
+      "items": {
+        "type": "object",
+        "required": ["name", "result", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "result": { "enum": ["pass", "fail", "not-exercised"] },
+          "evidence": { "type": "string", "description": "Raw output file. For not-exercised, the reason it could not run." }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "location", "claim"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["blocking", "should-fix", "nit"] },
+          "lens": { "type": "string", "description": "e.g. feasibility, fit, architecture, correctness, security" },
+          "location": { "type": "string", "description": "file:line, or the design section" },
+          "claim": { "type": "string", "description": "What is wrong and what happens if it ships" },
+          "evidence": { "type": "string", "description": "Raw file or quoted lines. Required for blocking and should-fix." },
+          "reproduced": { "type": "boolean", "description": "false marks an assumption the coder must reproduce first" },
+          "fix": { "type": "string" }
+        }
+      }
+    },
+    "deviations": {
+      "type": "array",
+      "description": "Conformance and architecture reviewer only: where the code departs from the approved design.",
+      "items": {
+        "type": "object",
+        "required": ["design_ref", "what", "assessment", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "design_ref": { "type": "string" },
+          "what": { "type": "string" },
+          "assessment": { "enum": ["accepted", "rejected"] },
+          "reason": { "type": "string", "description": "Rubric question it passes or fails, with the location" }
+        }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

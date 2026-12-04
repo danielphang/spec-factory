@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "spec-factory",
+  "description": "The spec factory's development workflow, packaged as Claude Code plugins",
+  "owner": {
+    "name": "Daniel Phang"
+  },
+  "plugins": [
+    {
+      "name": "devel-factory-sf",
+      "description": "Take a task, a tracked work item or a backlog through tests first, coder and independent verifier, code review and acceptance, ending in a pull request with an evidence report. Project specifics are layered in from FACTORY_CONFIG.md.",
+      "source": "./plugins/devel-factory-sf"
+    }
+  ]
+}
